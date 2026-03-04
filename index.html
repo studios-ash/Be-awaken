@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night Shift: Last Customer</title>
+<style>
+body{
+  margin:0;
+  background:black;
+  color:white;
+  font-family:Arial;
+  overflow:hidden;
+}
+
+#game{
+  width:100vw;
+  height:100vh;
+  position:relative;
+  background:#111;
+}
+
+#ui{
+  position:absolute;
+  top:10px;
+  width:100%;
+  text-align:center;
+  font-size:14px;
+}
+
+#room{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+}
+
+#entity{
+  position:absolute;
+  width:120px;
+  height:200px;
+  background:linear-gradient(#555,#000);
+  display:none;
+  border-radius:20px;
+}
+
+button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  background:#222;
+  color:white;
+}
+
+#controls{
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  text-align:center;
+}
+
+#gameOver{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:black;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+
+<div id="ui">
+⏰ Time: <span id="time">12 AM</span> |
+⚡ Power: <span id="power">100</span>% |
+📷 Camera: <span id="camRoom">Office</span>
+</div>
+
+<div id="room">OFFICE</div>
+<div id="entity"></div>
+
+<div id="controls">
+<button onclick="switchRoom('Office')">Office</button>
+<button onclick="switchRoom('Storage')">Storage</button>
+<button onclick="switchRoom('Entrance')">Entrance</button>
+<button onclick="checkCamera()">Check Camera</button>
+<button onclick="closeDoor()">Close Door</button>
+</div>
+
+<div id="gameOver">
+<h1 id="endText"></h1>
+<button onclick="restart()">Restart</button>
+</div>
+
+</div>
+
+<script>
+let rooms = ["Office","Storage","Entrance"];
+let entityRoom = "Storage";
+let currentRoom = "Office";
+let power = 100;
+let hour = 12;
+let doorClosed = false;
+
+function updateUI(){
+  document.getElementById("power").innerText = power;
+  document.getElementById("time").innerText = hour + " AM";
+  document.getElementById("camRoom").innerText = currentRoom;
+}
+
+function switchRoom(room){
+  currentRoom = room;
+  document.getElementById("room").innerText = room.toUpperCase();
+  document.getElementById("entity").style.display =
+    entityRoom === currentRoom ? "block" : "none";
+}
+
+function checkCamera(){
+  power -= 5;
+  moveEntity();
+  updateUI();
+}
+
+function closeDoor(){
+  doorClosed = true;
+  power -= 10;
+  updateUI();
+  setTimeout(()=>{ doorClosed=false; },3000);
+}
+
+function moveEntity(){
+  entityRoom = rooms[Math.floor(Math.random()*rooms.length)];
+
+  if(entityRoom === currentRoom && !doorClosed){
+    gameOver("He entered the room silently.");
+  }
+}
+
+function gameLoop(){
+  if(power <= 0){
+    gameOver("Power Out. Darkness consumes you.");
+  }
+
+  power -= 1;
+
+  if(Math.random() > 0.6){
+    moveEntity();
+  }
+
+  hour += 1;
+  if(hour === 6){
+    gameOver("6 AM. You survived the shift.");
+  }
+
+  updateUI();
+}
+
+setInterval(gameLoop,5000);
+
+function gameOver(text){
+  document.getElementById("gameOver").style.display="flex";
+  document.getElementById("endText").innerText=text;
+}
+
+function restart(){
+  location.reload();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
